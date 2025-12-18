@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ReceiptFlow – Smart Invoice & Receipt Reader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { color: #0f172a; background: #f8fafc; }
+    a { text-decoration: none; }
+    header { background: linear-gradient(135deg, #1d4ed8, #0ea5e9); color: #fff; padding: 24px 16px 80px; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+    .logo { font-weight: 700; font-size: 20px; letter-spacing: 0.03em; }
+    .nav-links { display: flex; gap: 20px; font-size: 14px; }
+    .nav-links a { color: #e5f0ff; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; }
+    .btn-primary { background: #facc15; color: #1f2937; }
+    .btn-ghost { background: transparent; color: #e5f0ff; border: 1px solid #93c5fd; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+    .hero h1 { font-size: 36px; line-height: 1.2; margin-bottom: 16px; }
+    .hero p { font-size: 15px; color: #e0f2fe; margin-bottom: 20px; max-width: 540px; }
+    .hero-highlight { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; border: 1px solid #38bdf8; font-size: 11px; margin-bottom: 14px; background: rgba(15,23,42,0.35); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .hero-small { font-size: 12px; color: #bfdbfe; }
+    .hero-card { background: #0b1220; border-radius: 16px; padding: 18px; color: #e5e7eb; box-shadow: 0 20px 45px rgba(15,23,42,0.6); border: 1px solid #1e293b; }
+    .hero-card h3 { font-size: 14px; margin-bottom: 10px; }
+    .upload-box { border: 1px dashed #38bdf8; border-radius: 12px; padding: 16px; font-size: 12px; text-align: center; margin-bottom: 12px; background: rgba(15,23,42,0.75); cursor: pointer; }
+    .upload-box span { display: block; margin-top: 6px; color: #9ca3af; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; margin-top: 10px; }
+    .pill { padding: 4px 8px; border-radius: 999px; background: rgba(15,118,110,0.18); color: #6ee7b7; border: 1px solid rgba(45,212,191,0.4); }
+    section { padding: 60px 0; }
+    h2 { font-size: 24px; margin-bottom: 8px; }
+    .section-sub { font-size: 14px; color: #6b7280; margin-bottom: 24px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 20px; }
+    .feature-card { background: #ffffff; border-radius: 14px; padding: 18px; border: 1px solid #e5e7eb; box-shadow: 0 10px 24px rgba(15,23,42,0.04); }
+    .feature-icon { width: 30px; height: 30px; border-radius: 999px; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 10px; }
+    .feature-card h3 { font-size: 15px; margin-bottom: 6px; }
+    .feature-card p { font-size: 13px; color: #6b7280; }
+    .numbered { font-size: 12px; color: #6b7280; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 28px; align-items: flex-start; }
+    .card { background: #ffffff; border-radius: 14px; border: 1px solid #e5e7eb; padding: 18px; box-shadow: 0 10px 24px rgba(15,23,42,0.04); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; }
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 20px; }
+    .price-card { background: #0f172a; color: #e5e7eb; border-radius: 14px; padding: 20px; border: 1px solid #1e293b; }
+    .price-card.light { background: #ffffff; color: #0f172a; border-color: #e5e7eb; }
+    .price-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .price { font-size: 24px; font-weight: 700; }
+    .price span { font-size: 12px; font-weight: 400; color: #9ca3af; }
+    .price-list { list-style: none; margin: 10px 0 14px; padding: 0; font-size: 13px; }
+    .price-list li { display: flex; gap: 6px; margin-bottom: 6px; }
+    .price-list li::before { content: "✓"; color: #22c55e; margin-top: 1px; }
+    .cta-center { text-align: center; }
+    form { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 10px; margin-top: 14px; }
+    input { padding: 10px 12px; border-radius: 999px; border: 1px solid #cbd5f5; font-size: 13px; width: 100%; }
+    footer { border-top: 1px solid #e5e7eb; padding: 18px 0; font-size: 12px; color: #6b7280; background: #ffffff; }
+    footer .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .hidden { display: none; }
+    .status { font-size: 12px; margin-top: 8px; color: #22c55e; }
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: minmax(0, 1fr); padding-top: 10px; }
+      header { padding-bottom: 40px; }
+      .grid-2 { grid-template-columns: minmax(0,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="nav">
+        <div class="logo">ReceiptFlow</div>
+        <div class="nav-links">
+          <a href="#how-it-works">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+        </div>
+        <a href="#early-access" class="btn btn-ghost">Sign in</a>
+      </nav>
+
+      <div class="hero">
+        <div>
+          <div class="hero-highlight">
+            <span>New</span>
+            <span>Turn messy receipts into clean books</span>
+          </div>
+          <h1>Invoice & receipt reader for busy small businesses.</h1>
+          <p>
+            Upload any receipt or invoice and get clean, categorized entries ready for Excel or your accounting tool in seconds. 
+            Stop manual typing and focus on running your business.
+          </p>
+          <div class="hero-actions">
+            <a href="#early-access" class="btn btn-primary">Get early access</a>
+            <a href="#how-it-works" class="btn btn-ghost">Watch how it works</a>
+          </div>
+          <div class="hero-small">
+            No credit card needed • Works with PDFs, images and email receipts
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <h3>Try a sample upload</h3>
+          <input type="file" id="receiptInput" class="hidden" accept=".jpg,.jpeg,.png,.pdf" />
+          <div class="upload-box" id="uploadBox">
+            <strong id="uploadTitle">Drop a receipt here or click to choose</strong>
+            <span id="uploadHint">(PNG, JPG, PDF – demo only, no data is uploaded)</span>
+          </div>
+          <div id="uploadStatus" class="status hidden"></div>
+          <p style="font-size:12px; color:#9ca3af; margin-top:6px;">
+            ReceiptFlow will automatically extract fields like:
+          </p>
+          <div class="pill-row">
+            <div class="pill">Vendor name</div>
+            <div class="pill">Total, tax, discounts</div>
+            <div class="pill">Date & payment method</div>
+            <div class="pill">Expense category</div>
+            <div class="pill">Line items</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="how-it-works">
+    <div class="container grid-2">
+      <div>
+        <h2>How ReceiptFlow works</h2>
+        <p class="section-sub">
+          Built for owners, accountants and freelancers who are tired of typing numbers into spreadsheets.
+        </p>
+        <div class="feature-card">
+          <h3>From photo to spreadsheet in three steps</h3>
+          <p class="numbered">
+            1. Upload your receipts or invoices (photo, scan, PDF or email).<br />
+            2. ReceiptFlow reads and categorizes every field automatically.<br />
+            3. Export as Excel, CSV, or send directly to your accounting software.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Example export</strong>
+        <table>
+          <thead>
+          <tr>
+            <th>Date</th>
+            <th>Vendor</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Tax</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>2025-12-10</td>
+            <td>Star Coffee</td>
+            <td>Meals & Entertainment</td>
+            <td>₹420.00</td>
+            <td>₹20.00</td>
+          </tr>
+          <tr>
+            <td>2025-12-11</td>
+            <td>Metro Stationery</td>
+            <td>Office Supplies</td>
+            <td>₹1,250.00</td>
+            <td>₹150.00</td>
+          </tr>
+          <tr>
+            <td>2025-12-12</td>
+            <td>CloudHost</td>
+            <td>Software Subscription</td>
+            <td>₹799.00</td>
+            <td>₹0.00</td>
+          </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px; font-size:11px; color:#6b7280;">
+          Set your own rules once and have every future receipt auto-categorized.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <h2>Made for small business workflows</h2>
+      <p class="section-sub">
+        Simple enough for owners, powerful enough for accountants.
+      </p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Automatic data capture</h3>
+          <p>
+            Detects vendor, totals, tax, dates, currency and line items from almost any receipt or invoice layout.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📂</div>
+          <h3>Smart categories</h3>
+          <p>
+            Learn your chart of accounts and tag every expense into the right bucket for tax and reporting.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔗</div>
+          <h3>Accounting-friendly exports</h3>
+          <p>
+            Export to CSV, Excel or connect to popular tools like Tally, Zoho, QuickBooks or Xero (roadmap).
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👥</div>
+          <h3>Built for teams</h3>
+          <p>
+            Let staff upload receipts from their phones while you or your accountant approve and export.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <h2>Simple pricing for growing teams</h2>
+      <p class="section-sub">
+        Start free while we are in beta. Upgrade only when it saves you hours every month.
+      </p>
+      <div class="pricing">
+        <div class="price-card light">
+          <div class="price-header">
+            <div>
+              <div style="font-size:14px; font-weight:600;">Starter</div>
+              <div style="font-size:12px; color:#6b7280;">For solo owners and freelancers</div>
+            </div>
+            <div class="price">Free<span>/ beta</span></div>
+          </div>
+          <ul class="price-list">
+            <li>Up to 50 receipts per month</li>
+            <li>Basic CSV / Excel export</li>
+            <li>Email & chat support</li>
+          </ul>
+          <a href="#early-access" class="btn btn-primary" style="width:100%; text-align:center;">Join beta</a>
+        </div>
+
+        <div class="price-card">
+          <div class="price-header">
+            <div>
+              <div style="font-size:14px; font-weight:600;">Business</div>
+              <div style="font-size:12px; color:#9ca3af;">For small teams and agencies</div>
+            </div>
+            <div class="price">₹999<span>/ month</span></div>
+          </div>
+          <ul class="price-list">
+            <li>Up to 1,000 documents per month</li>
+            <li>Advanced categorization rules</li>
+            <li>Multi-user access & approvals</li>
+            <li>Priority support</li>
+          </ul>
+          <a href="#early-access" class="btn btn-primary" style="width:100%; text-align:center; background:#facc15; color:#0f172a;">Request access</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="early-access">
+    <div class="container cta-center">
+      <h2>Get early access</h2>
+      <p class="section-sub">
+        Tell us a bit about your business and get early access when ReceiptFlow launches.
+      </p>
+      <form id="waitlistForm">
+        <input type="text" id="name" placeholder="Your name" required />
+        <input type="email" id="email" placeholder="Work email" required />
+        <input type="text" id="business" placeholder="Business type (e.g. café, agency)" required />
+        <button class="btn btn-primary" type="submit">Join waitlist</button>
+      </form>
+      <p id="formStatus" class="status hidden">
+        Thank you! You are on the waitlist. In a real app, this would be saved in the backend.
+      </p>
+      <p class="hero-small" style="margin-top:10px;">
+        By joining, you agree to receive occasional product updates. No spam.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2025 ReceiptFlow. All rights reserved.</div>
+      <div>
+        <a href="#" style="margin-right:10px; color:#6b7280;">Privacy</a>
+        <a href="#" style="color:#6b7280;">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const uploadBox = document.getElementById('uploadBox');
+    const receiptInput = document.getElementById('receiptInput');
+    const uploadStatus = document.getElementById('uploadStatus');
+
+    uploadBox.addEventListener('click', () => {
+      receiptInput.click();
+    });
+
+    receiptInput.addEventListener('change', () => {
+      const file = receiptInput.files[0];
+      if (!file) return;
+      uploadStatus.textContent = 'Selected: ' + file.name + ' (demo only, not uploaded)';
+      uploadStatus.classList.remove('hidden');
+    });
+
+    ['dragenter','dragover'].forEach(eventName => {
+      uploadBox.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        uploadBox.style.borderColor = '#facc15';
+      });
+    });
+
+    ['dragleave','drop'].forEach(eventName => {
+      uploadBox.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        uploadBox.style.borderColor = '#38bdf8';
+      });
+    });
+
+    uploadBox.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const file = dt.files[0];
+      if (!file) return;
+      uploadStatus.textContent = 'Dropped: ' + file.name + ' (demo only, not uploaded)';
+      uploadStatus.classList.remove('hidden');
+    });
+
+    const waitlistForm = document.getElementById('waitlistForm');
+    const formStatus = document.getElementById('formStatus');
+
+    waitlistForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const business = document.getElementById('business').value.trim();
+
+      if (!name || !email || !business) {
+        formStatus.textContent = 'Please fill all fields.';
+        formStatus.style.color = '#ef4444';
+        formStatus.classList.remove('hidden');
+        return;
+      }
+
+      // Here you would send data to backend with fetch()
+      // fetch('/api/waitlist', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name, email, business }) })
+
+      formStatus.textContent = 'Thank you ' + name + '! You are on the waitlist.';
+      formStatus.style.color = '#22c55e';
+      formStatus.classList.remove('hidden');
+
+      waitlistForm.reset();
+    });
+  </script>
+</body>
+</html>
